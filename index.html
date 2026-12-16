@@ -60,9 +60,11 @@
   .site-nav a.on { background: var(--brand); border-color: var(--brand); color: #fff; }
 
   .wrap { max-width: 1120px; margin: 0 auto; padding: 16px; }
-  .hero { background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%); color: #fff; border-radius: 16px; padding: 20px 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
-  .hero h1 { margin: 0 0 6px; font-size: 21px; font-weight: 900; letter-spacing: -0.4px; }
-  .hero p { margin: 0; font-size: 12.5px; opacity: .92; line-height: 1.5; }
+  .hero { background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%); color: #fff; border-radius: 16px; padding: 22px 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
+  .hero-badge { display: inline-block; margin-bottom: 10px; padding: 5px 12px; border-radius: 999px; background: #fde68a; color: #7c2d12; font-size: 11.5px; font-weight: 900; letter-spacing: -0.2px; }
+  .hero h1 { margin: 0 0 10px; font-size: 26px; font-weight: 900; letter-spacing: -0.9px; line-height: 1.3; word-break: keep-all; }
+  .hero h1 em { font-style: normal; color: #fde68a; box-shadow: inset 0 -3px 0 rgba(253,230,138,.5); }
+  .hero p { margin: 0; font-size: 12.5px; opacity: .95; line-height: 1.55; }
   .hero-stats { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
   .hero-stats div { background: rgba(255,255,255,.16); border-radius: 10px; padding: 7px 11px; font-size: 11.5px; font-weight: 700; }
   .hero-stats b { font-size: 15px; }
@@ -82,6 +84,7 @@
   .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
   @media (min-width: 680px) { .grid { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 1000px) { .grid { grid-template-columns: 1fr 1fr 1fr; } }
+  @media (min-width: 680px) { .hero { padding: 28px 26px; } .hero h1 { font-size: 34px; letter-spacing: -1.2px; line-height: 1.28; } .hero p { font-size: 14.5px; } }
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
   .card-top { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .tag { font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 7px; background: var(--surface-sub); color: var(--muted); }
@@ -157,8 +160,9 @@
 
 <div class="wrap">
   <section class="hero">
-    <h1>지금 바로 출고 가능한 선구매 재고</h1>
-    <p>즉시 출고 가능한 선구매 특판 재고를 실시간으로 정리했습니다. 차량가·옵션·색상을 확인하고 조건별 예상 월 렌탈료를 바로 계산해 보세요.</p>
+    <span class="hero-badge">🔥 현대오토 단독 보유 · 한정 특판 물량</span>
+    <h1>현대오토에서만 만나는 <em>단독 보유 차량</em>, 대기 없이 바로 출고</h1>
+    <p>출고 대기 몇 달씩 기다릴 필요 없이, 현대오토가 직접 확보한 단독 보유 차량을 지금 바로 내 차로! 아래에서 원하는 조건의 월 렌탈료를 바로 확인해 보세요.</p>
     <div class="hero-stats">
       <div>재고 <b id="st-assets">-</b>대</div>
       <div>차량 구성 <b id="st-groups">-</b>종</div>
