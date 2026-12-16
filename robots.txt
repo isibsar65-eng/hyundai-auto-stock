@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://isibsar65-eng.github.io/hyundai-auto-stock/sitemap.xml
