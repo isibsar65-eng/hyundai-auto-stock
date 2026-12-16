@@ -297,7 +297,7 @@
       <div class="consent" id="consent-box-off">
         <div class="consent-head">
           <label class="consent-check" for="consent-check-off">
-            <input type="checkbox" id="consent-check-off" onchange="this.closest('.consent').classList.remove('need')">
+            <input type="checkbox" id="consent-check-off" onchange="consentChanged(this, 'status')">
             <span><b>[필수]</b> 개인정보 수집·이용에 동의합니다.</span>
           </label>
           <button type="button" class="consent-toggle" aria-expanded="false" aria-controls="consent-detail-off" onclick="toggleConsent('consent-detail-off', this)">내용 보기 ▾</button>
@@ -328,7 +328,7 @@
     <div class="consent" id="consent-box-main">
       <div class="consent-head">
         <label class="consent-check" for="consent-check-main">
-          <input type="checkbox" id="consent-check-main" onchange="this.closest('.consent').classList.remove('need')">
+          <input type="checkbox" id="consent-check-main" onchange="consentChanged(this, 'status')">
           <span><b>[필수]</b> 개인정보 수집·이용에 동의합니다.</span>
         </label>
         <button type="button" class="consent-toggle" aria-expanded="false" aria-controls="consent-detail-main" onclick="toggleConsent('consent-detail-main', this)">내용 보기 ▾</button>
@@ -565,6 +565,12 @@ function recompute() {
 function closeModal() {
   document.getElementById('modal-bg').classList.remove('open');
   document.body.style.overflow = '';
+}
+
+function consentChanged(el, statusId) {
+  el.closest(".consent").classList.remove("need");
+  const st = document.getElementById(statusId);
+  if (st && st.textContent.indexOf("개인정보 수집·이용에 동의해 주세요.") === 0) st.style.display = "none";
 }
 
 function toggleConsent(detailId, btn) {
