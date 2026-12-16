@@ -135,6 +135,43 @@
   .field label { display: block; font-size: 12px; font-weight: 900; color: var(--muted); margin-bottom: 5px; }
   .field input, .field select { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit; background: var(--surface); color: var(--ink); }
   .btn-submit { width: 100%; border: none; background: var(--brand); color: #fff; font-size: 15px; font-weight: 900; padding: 14px; border-radius: 11px; cursor: pointer; margin-top: 6px; }
+
+  /* 개인정보 수집·이용 동의 */
+  .consent {
+    border: 1px solid var(--border);
+    background: var(--surface-sub);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 12px 0 10px;
+  }
+  .consent.need { border-color: var(--brand); background: var(--brand-soft); }
+  .consent-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .consent-check {
+    display: flex; align-items: flex-start; gap: 7px;
+    font-size: 12.5px; font-weight: 700; color: var(--ink);
+    line-height: 1.4; cursor: pointer;
+  }
+  .consent-check input {
+    flex: 0 0 auto; width: 16px; height: 16px; margin: 1px 0 0;
+    accent-color: var(--brand); cursor: pointer;
+  }
+  .consent-check b { color: var(--brand); font-weight: 900; }
+  .consent-toggle {
+    flex: 0 0 auto;
+    border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    border-radius: 7px; padding: 4px 8px;
+    font-size: 11px; font-weight: 800; font-family: inherit; cursor: pointer;
+    white-space: nowrap;
+  }
+  .consent-detail {
+    margin-top: 9px; padding-top: 9px;
+    border-top: 1px dashed var(--border);
+    font-size: 11.5px; line-height: 1.6; color: var(--muted);
+  }
+  .consent-detail[hidden] { display: none; }
+  .consent-detail dl { margin: 0; display: grid; grid-template-columns: 86px 1fr; gap: 4px 8px; }
+  .consent-detail dt { font-weight: 800; color: var(--ink); }
+  .consent-detail dd { margin: 0; }
   .btn-call { display: block; text-align: center; width: 100%; border: 1px solid var(--brand); color: var(--brand); background: var(--surface); font-size: 14px; font-weight: 900; padding: 12px; border-radius: 11px; margin-top: 8px; }
   .status { display: none; padding: 11px; border-radius: 10px; font-size: 13px; font-weight: 800; text-align: center; margin-top: 10px; }
 
@@ -256,6 +293,30 @@
     <div id="offline-contact" style="display:none">
       <pre id="copy-text" style="margin:0 0 8px; padding:11px 12px; background:var(--surface-sub); border:1px dashed var(--border); border-radius:10px; font-family:inherit; font-size:12px; line-height:1.5; white-space:pre-wrap; word-break:break-word; color:var(--ink); user-select:text;"></pre>
       <p style="margin:0 0 8px; font-size:11.5px; color:var(--muted); font-weight:700;">위 내용을 길게 눌러 복사한 뒤 문자·카톡으로 보내주세요.</p>
+
+      <div class="consent" id="consent-box-off">
+        <div class="consent-head">
+          <label class="consent-check" for="consent-check-off">
+            <input type="checkbox" id="consent-check-off" onchange="this.closest('.consent').classList.remove('need')">
+            <span><b>[필수]</b> 개인정보 수집·이용에 동의합니다.</span>
+          </label>
+          <button type="button" class="consent-toggle" aria-expanded="false" aria-controls="consent-detail-off" onclick="toggleConsent('consent-detail-off', this)">내용 보기 ▾</button>
+        </div>
+        <div class="consent-detail" id="consent-detail-off" hidden>
+          <dl>
+            <dt>수집·이용 목적</dt>
+            <dd>장기렌트·리스 차량 견적 산출 및 상담 안내</dd>
+            <dt>수집 항목</dt>
+            <dd>성함, 연락처, 희망지역(선구매 시), 선택 차종·이용 조건</dd>
+            <dt>보유·이용 기간</dt>
+            <dd>상담 목적 달성 시 또는 고객의 동의 철회 요청 시까지 (관계 법령에 따라 보존이 필요한 경우 해당 기간 동안 보관)</dd>
+            <dt>동의 거부 권리</dt>
+            <dd>개인정보 수집·이용 동의를 거부할 수 있으나, 거부 시 온라인 상담 신청이 제한됩니다.</dd>
+            <dt>문의처</dt>
+            <dd>현대오토장기렌트 (010-3527-8951)</dd>
+          </dl>
+        </div>
+      </div>
       <a class="btn-call" id="btn-prompt" href="prompt:현대오토장기렌트 선구매 즉시출고 페이지에서 본 차량 견적 문의합니다." style="margin-top:8px;">이 차량 문의 보내기</a>
       <a class="btn-call" href="tel:010-3527-8951">전화로 바로 상담 (010-3527-8951)</a>
     </div>
@@ -263,6 +324,30 @@
     <div class="field"><label for="c-name">성함</label><input id="c-name" type="text" placeholder="예: 홍길동" autocomplete="name"></div>
     <div class="field"><label for="c-phone">연락처</label><input id="c-phone" type="tel" placeholder="예: 010-1234-5678" autocomplete="tel"></div>
     <div class="field"><label for="c-region">출고 지역 (선택)</label><input id="c-region" type="text" placeholder="예: 대구 수성구"></div>
+
+    <div class="consent" id="consent-box-main">
+      <div class="consent-head">
+        <label class="consent-check" for="consent-check-main">
+          <input type="checkbox" id="consent-check-main" onchange="this.closest('.consent').classList.remove('need')">
+          <span><b>[필수]</b> 개인정보 수집·이용에 동의합니다.</span>
+        </label>
+        <button type="button" class="consent-toggle" aria-expanded="false" aria-controls="consent-detail-main" onclick="toggleConsent('consent-detail-main', this)">내용 보기 ▾</button>
+      </div>
+      <div class="consent-detail" id="consent-detail-main" hidden>
+        <dl>
+          <dt>수집·이용 목적</dt>
+          <dd>장기렌트·리스 차량 견적 산출 및 상담 안내</dd>
+          <dt>수집 항목</dt>
+          <dd>성함, 연락처, 희망지역(선구매 시), 선택 차종·이용 조건</dd>
+          <dt>보유·이용 기간</dt>
+          <dd>상담 목적 달성 시 또는 고객의 동의 철회 요청 시까지 (관계 법령에 따라 보존이 필요한 경우 해당 기간 동안 보관)</dd>
+          <dt>동의 거부 권리</dt>
+          <dd>개인정보 수집·이용 동의를 거부할 수 있으나, 거부 시 온라인 상담 신청이 제한됩니다.</dd>
+          <dt>문의처</dt>
+          <dd>현대오토장기렌트 (010-3527-8951)</dd>
+        </dl>
+      </div>
+    </div>
     <button class="btn-submit" type="button" id="btn-submit">바로 상담신청하기</button>
     <a class="btn-call" href="tel:010-3527-8951">전화로 바로 상담 (010-3527-8951)</a>
     </div>
@@ -482,12 +567,32 @@ function closeModal() {
   document.body.style.overflow = '';
 }
 
+function toggleConsent(detailId, btn) {
+  const box = document.getElementById(detailId);
+  if (!box) return;
+  const willOpen = box.hidden;
+  box.hidden = !willOpen;
+  btn.textContent = willOpen ? "내용 접기 ▴" : "내용 보기 ▾";
+  btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+}
+
 async function submit() {
   const name = document.getElementById('c-name').value.trim();
   const phone = document.getElementById('c-phone').value.trim();
   const region = document.getElementById('c-region').value.trim();
   const st = document.getElementById('status');
   const btn = document.getElementById('btn-submit');
+  const consentEl = document.getElementById('consent-check-main');
+  if (!consentEl || !consentEl.checked) {
+    const cbox = document.getElementById('consent-box-main');
+    if (cbox) {
+      cbox.classList.add('need');
+      cbox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    st.style.display = 'block'; st.style.background = 'var(--brand-soft)'; st.style.color = 'var(--brand)';
+    st.textContent = '개인정보 수집·이용에 동의해 주세요.';
+    return;
+  }
   if (!name || !phone) {
     st.style.display = 'block'; st.style.background = 'var(--brand-soft)'; st.style.color = 'var(--brand)';
     st.textContent = '성함과 연락처를 입력해 주세요.';
@@ -513,6 +618,7 @@ async function submit() {
         성함: name,
         연락처: phone,
         희망지역: region || '-',
+        개인정보동의: '동의함 (개인정보 수집·이용)',
         message: `[현대오토장기렌트 선구매 상담]\n${carInfo}\n조건: ${cond}\n성함: ${name}\n연락처: ${phone}\n희망지역: ${region || '-'}`
       })
     });
@@ -522,6 +628,7 @@ async function submit() {
       st.textContent = '✅ 상담 신청이 접수되었습니다. 담당자가 바로 연락드리겠습니다.';
       document.getElementById('c-name').value = '';
       document.getElementById('c-phone').value = '';
+      if (consentEl) consentEl.checked = false;
     } else { throw new Error((data && data.message) || 'fail'); }
   } catch (e) {
     st.style.display = 'block'; st.style.background = 'var(--brand-soft)'; st.style.color = 'var(--brand)';
@@ -537,6 +644,17 @@ document.getElementById('btn-submit').onclick = submit;
 if (OFFLINE) {
   document.getElementById('online-form').style.display = 'none';
   document.getElementById('offline-contact').style.display = 'block';
+  document.getElementById('btn-prompt').addEventListener('click', e => {
+    const off = document.getElementById('consent-check-off');
+    if (off && !off.checked) {
+      e.preventDefault();
+      document.getElementById('consent-box-off').classList.add('need');
+      document.getElementById('consent-box-off').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const st = document.getElementById('status');
+      st.style.display = 'block'; st.style.background = 'var(--brand-soft)'; st.style.color = 'var(--brand)';
+      st.textContent = '개인정보 수집·이용에 동의해 주세요.';
+    }
+  });
 }
 if (!OFFLINE) { document.getElementById('btn-sms').href = 'sms:010-3527-8951?body=' + encodeURIComponent('[현대오토장기렌트 선구매 문의]\n즉시출고 재고 견적 문의드립니다.'); }
 document.getElementById('st-assets').textContent = won(DATA.totalAssets);
