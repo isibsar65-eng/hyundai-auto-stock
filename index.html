@@ -174,7 +174,7 @@
   .consent-detail dt { font-weight: 800; color: var(--ink); }
   .consent-detail dd { margin: 0; }
   .btn-call { display: block; text-align: center; width: 100%; border: 1px solid var(--brand); color: var(--brand); background: var(--surface); font-size: 14px; font-weight: 900; padding: 12px; border-radius: 11px; margin-top: 8px; }
-  .status { display: none; padding: 11px; border-radius: 10px; font-size: 13px; font-weight: 800; text-align: center; margin-top: 10px; }
+  .status { display: none; padding: 11px; border-radius: 10px; font-size: 13px; font-weight: 800; text-align: center; margin: 10px 0; }
 
   .bottom-bar-wrap { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--border); padding: 9px 12px calc(9px + env(safe-area-inset-bottom)); z-index: 50; }
   .bottom-bar { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -349,10 +349,10 @@
         </dl>
       </div>
     </div>
+    <div class="status" id="status"></div>
     <button class="btn-submit" type="button" id="btn-submit">바로 상담신청하기</button>
     <a class="btn-call" href="tel:010-3527-8951">전화로 바로 상담 (010-3527-8951)</a>
     </div>
-    <div class="status" id="status"></div>
   </div>
 </div>
 
@@ -784,6 +784,7 @@ document.getElementById('btn-submit').onclick = submit;
 if (OFFLINE) {
   document.getElementById('online-form').style.display = 'none';
   document.getElementById('offline-contact').style.display = 'block';
+  document.getElementById('offline-contact').insertBefore(document.getElementById('status'), document.getElementById('btn-prompt'));
   document.getElementById('btn-prompt').addEventListener('click', e => {
     const off = document.getElementById('consent-check-off');
     if (off && !off.checked) {
