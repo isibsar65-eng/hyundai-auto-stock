@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>전국 선구매 즉시출고 재고견적 | 현대오토장기렌트</title>
-<meta name="description" content="현대오토장기렌트 전국 선구매 즉시출고 재고 1,108대 실시간 목록 - 차량가·옵션·색상 확인 후 36/48/60개월 조건별 예상 월 렌탈료를 바로 계산해 보세요. 전국 어디서나 비대면 출고·탁송. 표시 금액은 60개월 기준. (010-3527-8951)">
+<meta name="description" content="현대오토장기렌트 전국 선구매 즉시출고 재고 1,152대 실시간 목록 - 차량가·옵션·색상 확인 후 36/48/60개월 조건별 예상 월 렌탈료를 바로 계산해 보세요. 전국 어디서나 비대면 출고·탁송. 표시 금액은 60개월 기준. (010-3527-8951)">
 <meta name="keywords" content="선구매 즉시출고, 재고차 장기렌트, 즉시출고 장기렌트, 전국 장기렌트, 전국 즉시출고, 비대면 출고, 현대오토장기렌트, 법인 장기렌트">
 <meta property="og:type" content="website">
 <meta property="og:title" content="전국 선구매 즉시출고 재고견적 | 현대오토장기렌트">
-<meta property="og:description" content="전국 어디서나 대기 없는 즉시출고 재고 1,108대 · 조건별 예상 월 렌탈료 즉시 계산">
+<meta property="og:description" content="전국 어디서나 대기 없는 즉시출고 재고 1,152대 · 조건별 예상 월 렌탈료 즉시 계산">
 <meta property="og:url" content="https://isibsar65-eng.github.io/hyundai-auto-stock/">
 <link rel="canonical" href="https://isibsar65-eng.github.io/hyundai-auto-stock/">
 <style>
@@ -133,7 +133,8 @@
   .disclaimer { font-size: 11px; color: var(--muted); line-height: 1.55; margin-top: 7px; }
   .field { margin-bottom: 9px; }
   .field label { display: block; font-size: 12px; font-weight: 900; color: var(--muted); margin-bottom: 5px; }
-  .field input, .field select { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit; background: var(--surface); color: var(--ink); }
+  .field input, .field select, .field textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit; background: var(--surface); color: var(--ink); }
+  .field textarea { resize: vertical; }
   .btn-submit { width: 100%; border: none; background: var(--brand); color: #fff; font-size: 15px; font-weight: 900; padding: 14px; border-radius: 11px; cursor: pointer; margin-top: 6px; }
 
   /* 개인정보 수집·이용 동의 */
@@ -355,9 +356,52 @@
   </div>
 </div>
 
+<div class="modal-bg" id="quick-bg">
+  <div class="modal" id="quick-modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <div>
+        <span class="tag maker">빠른 문의</span>
+        <h3>지금바로 물어보기</h3>
+        <div class="trim">성함과 연락처를 남겨주시면 빠르게 답변드립니다.</div>
+      </div>
+      <button class="modal-close" type="button" id="quick-close">✕</button>
+    </div>
+    <div class="field"><label for="q-name">성함</label><input id="q-name" type="text" placeholder="예: 홍길동" autocomplete="name"></div>
+    <div class="field"><label for="q-phone">연락처</label><input id="q-phone" type="tel" placeholder="예: 010-1234-5678" autocomplete="tel"></div>
+    <div class="field"><label for="q-msg">문의 내용</label><textarea id="q-msg" rows="3" placeholder="예: 카니발 HEV 60개월 견적 문의드립니다."></textarea></div>
+
+    <div class="consent" id="consent-box-q">
+      <div class="consent-head">
+        <label class="consent-check" for="consent-check-q">
+          <input type="checkbox" id="consent-check-q" onchange="consentChanged(this, 'quick-status')">
+          <span><b>[필수]</b> 개인정보 수집·이용에 동의합니다.</span>
+        </label>
+        <button type="button" class="consent-toggle" aria-expanded="false" aria-controls="consent-detail-q" onclick="toggleConsent('consent-detail-q', this)">내용 보기 ▾</button>
+      </div>
+      <div class="consent-detail" id="consent-detail-q" hidden>
+        <dl>
+          <dt>수집·이용 목적</dt>
+          <dd>장기렌트·리스 차량 견적 산출 및 상담 안내</dd>
+          <dt>수집 항목</dt>
+          <dd>성함, 연락처, 문의 내용</dd>
+          <dt>보유·이용 기간</dt>
+          <dd>상담 목적 달성 시 또는 고객의 동의 철회 요청 시까지 (관계 법령에 따라 보존이 필요한 경우 해당 기간 동안 보관)</dd>
+          <dt>동의 거부 권리</dt>
+          <dd>개인정보 수집·이용 동의를 거부할 수 있으나, 거부 시 온라인 상담 신청이 제한됩니다.</dd>
+          <dt>문의처</dt>
+          <dd>현대오토장기렌트 (010-3527-8951)</dd>
+        </dl>
+      </div>
+    </div>
+    <button class="btn-submit" type="button" id="btn-quick-submit">빠른 문의 보내기</button>
+    <a class="btn-call" href="tel:010-3527-8951">전화 바로 상담 (010-3527-8951)</a>
+    <div class="status" id="quick-status"></div>
+  </div>
+</div>
+
 <div class="bottom-bar-wrap">
   <div class="bottom-bar">
-    <a class="b-outline" id="btn-sms" href="sms:010-3527-8951">지금바로 물어보기</a>
+    <a class="b-outline" id="btn-sms" href="#" onclick="return openQuickInquiry(event)">지금바로 물어보기</a>
     <a class="b-fill" href="tel:010-3527-8951">전화상담 (010-3527-8951)</a>
   </div>
 </div>
@@ -671,7 +715,90 @@ if (OFFLINE) {
     }
   });
 }
-if (!OFFLINE) { document.getElementById('btn-sms').href = 'sms:010-3527-8951?body=' + encodeURIComponent('[현대오토장기렌트 선구매 문의]\n즉시출고 재고 견적 문의드립니다.'); }
+/* ── 빠른 문의 모달 (인앱 브라우저에서도 오류 없이 Web3Forms로 바로 접수) ── */
+function openQuickInquiry(e) {
+  if (e) e.preventDefault();
+  const st = document.getElementById('quick-status');
+  if (st) st.style.display = 'none';
+  const bg = document.getElementById('quick-bg');
+  bg.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('quick-modal').scrollTop = 0;
+  return false;
+}
+
+function closeQuick() {
+  document.getElementById('quick-bg').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+async function submitQuickLead() {
+  const nameEl = document.getElementById('q-name');
+  const phoneEl = document.getElementById('q-phone');
+  const msgEl = document.getElementById('q-msg');
+  const st = document.getElementById('quick-status');
+  const btn = document.getElementById('btn-quick-submit');
+  const consentEl = document.getElementById('consent-check-q');
+  if (!consentEl || !consentEl.checked) {
+    const cbox = document.getElementById('consent-box-q');
+    if (cbox) {
+      cbox.classList.add('need');
+      cbox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    st.style.display = 'block'; st.style.background = 'var(--brand-soft)'; st.style.color = 'var(--brand)';
+    st.textContent = '개인정보 수집·이용에 동의해 주세요.';
+    return;
+  }
+  const name = nameEl.value.trim();
+  const phone = phoneEl.value.trim();
+  const content = msgEl.value.trim();
+  if (!name || !phone) {
+    st.style.display = 'block'; st.style.background = 'var(--brand-soft)'; st.style.color = 'var(--brand)';
+    st.textContent = '성함과 연락처를 입력해 주세요.';
+    return;
+  }
+  btn.disabled = true; btn.textContent = '접수 중…';
+  st.style.display = 'none';
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        access_key: '756e3baf-9e6b-4c5a-9955-d63ce3e8b38a',
+        subject: `[현대오토장기렌트 상담신청] 빠른 문의 - ${name}`,
+        from_name: '현대오토장기렌트 선구매',
+        상담구분: '빠른 문의 (지금바로 물어보기)',
+        성함: name,
+        연락처: phone,
+        문의내용: content || '간편 문의',
+        개인정보동의: '동의함 (개인정보 수집·이용)',
+        message: `[현대오토장기렌트 빠른 문의]\n선구매 즉시출고 재고 문의\n성함: ${name}\n연락처: ${phone}\n문의내용: ${content || '간편 문의'}`
+      })
+    });
+    const data = await res.json();
+    if (data && data.success) {
+      st.style.display = 'block'; st.style.background = 'var(--ok-soft)'; st.style.color = 'var(--ok)';
+      st.textContent = '✅ 문의가 접수되었습니다. 담당자가 바로 연락드리겠습니다.';
+      nameEl.value = '';
+      phoneEl.value = '';
+      msgEl.value = '';
+      consentEl.checked = false;
+    } else { throw new Error((data && data.message) || 'fail'); }
+  } catch (e) {
+    st.style.display = 'block'; st.style.background = 'var(--brand-soft)'; st.style.color = 'var(--brand)';
+    st.textContent = '접수 중 오류가 발생했습니다. 전화(010-3527-8951)로 문의해 주세요.';
+  } finally {
+    btn.disabled = false; btn.textContent = '빠른 문의 보내기';
+  }
+}
+
+document.getElementById('quick-close').onclick = closeQuick;
+document.getElementById('quick-bg').onclick = e => { if (e.target.id === 'quick-bg') closeQuick(); };
+document.getElementById('btn-quick-submit').onclick = submitQuickLead;
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeQuick(); closeModal(); }
+});
+
 document.getElementById('st-assets').textContent = won(DATA.totalAssets);
 document.getElementById('st-groups').textContent = won(CARS.length);
 document.getElementById('st-date').textContent = DATA.generated;
