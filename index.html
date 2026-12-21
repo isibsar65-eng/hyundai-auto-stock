@@ -112,7 +112,7 @@
   .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.62); display: none; z-index: 60; padding: 0; backdrop-filter: blur(2px); }
   .modal-bg.open { display: block; }
   .modal { background: var(--surface); max-width: 560px; margin: 0 auto; height: 100%; overflow-y: auto; padding: 18px 16px 110px; }
-  @media (min-width: 720px) { .modal-bg { padding: 24px 12px; } .modal { height: auto; max-height: 92vh; border-radius: 16px; padding-bottom: 20px; } }
+  @media (min-width: 720px) { .modal-bg { padding: 24px 12px; } .modal { height: auto; max-height: 92vh; max-height: 92dvh; border-radius: 16px; padding-bottom: 20px; } }
   .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
   .modal-head h3 { margin: 4px 0 2px; font-size: 18px; font-weight: 900; letter-spacing: -0.4px; }
   .modal-close { border: 1px solid var(--border); background: var(--surface-sub); color: var(--ink); width: 32px; height: 32px; border-radius: 50%; font-size: 15px; font-weight: 900; cursor: pointer; flex: none; }
@@ -349,7 +349,7 @@
         </dl>
       </div>
     </div>
-    <div class="status" id="status"></div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
     <button class="btn-submit" type="button" id="btn-submit">바로 상담신청하기</button>
     <a class="btn-call" href="tel:010-3527-8951">전화로 바로 상담 (010-3527-8951)</a>
     </div>
@@ -393,9 +393,9 @@
         </dl>
       </div>
     </div>
+    <div class="status" id="quick-status" role="status" aria-live="polite"></div>
     <button class="btn-submit" type="button" id="btn-quick-submit">빠른 문의 보내기</button>
     <a class="btn-call" href="tel:010-3527-8951">전화 바로 상담 (010-3527-8951)</a>
-    <div class="status" id="quick-status"></div>
   </div>
 </div>
 
@@ -657,7 +657,11 @@ function openModal(id) {
   ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   buildOpts();
   recompute();
-  document.getElementById('status').style.display = 'none';
+  const stEl = document.getElementById('status');
+  stEl.style.display = 'none';
+  stEl.textContent = '';
+  const cbox = document.getElementById('consent-box-main');
+  if (cbox) cbox.classList.remove('need');
   document.getElementById('modal-bg').classList.add('open');
   document.body.style.overflow = 'hidden';
   document.getElementById('modal').scrollTop = 0;
@@ -715,6 +719,35 @@ function toggleConsent(detailId, btn) {
   btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
 }
 
+function setStatus(el, kind, text) {
+  if (!el) return;
+  el.style.display = 'block';
+  if (kind === 'ok') { el.style.background = 'var(--ok-soft)'; el.style.color = 'var(--ok)'; }
+  else if (kind === 'warn') { el.style.background = '#fffbeb'; el.style.color = '#b45309'; }
+  else { el.style.background = 'var(--brand-soft)'; el.style.color = 'var(--brand)'; }
+  el.textContent = text;
+  try { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+}
+
+async function postLead(payload) {
+  let res;
+  try {
+    res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch (e) {
+    return { ok: false, network: true, message: String((e && e.message) || e) };
+  }
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  if (res.ok && data && data.success) return { ok: true };
+  const msg = String((data && data.message) || '');
+  const rateLimited = res.status === 429 || /too\s*many|rate\s*limit|limited/i.test(msg);
+  return { ok: false, rateLimited: rateLimited, status: res.status, message: msg };
+}
+
 async function submit() {
   const name = document.getElementById('c-name').value.trim();
   const phone = document.getElementById('c-phone').value.trim();
@@ -728,13 +761,11 @@ async function submit() {
       cbox.classList.add('need');
       cbox.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
-    st.style.display = 'block'; st.style.background = 'var(--brand-soft)'; st.style.color = 'var(--brand)';
-    st.textContent = '개인정보 수집·이용에 동의해 주세요.';
+    setStatus(st, 'error', '개인정보 수집·이용에 동의해 주세요. 아래 [필수] 동의에 체크한 뒤 다시 눌러주세요.');
     return;
   }
   if (!name || !phone) {
-    st.style.display = 'block'; st.style.background = 'var(--brand-soft)'; st.style.color = 'var(--brand)';
-    st.textContent = '성함과 연락처를 입력해 주세요.';
+    setStatus(st, 'error', '성함과 연락처를 입력해 주세요.');
     return;
   }
   const r = estimate(active, optState.term, optState.dep, optState.pre, optState.km);
@@ -743,36 +774,33 @@ async function submit() {
   btn.disabled = true; btn.textContent = '접수 중…';
   st.style.display = 'none';
   try {
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        access_key: '756e3baf-9e6b-4c5a-9955-d63ce3e8b38a',
-        subject: `[현대오토장기렌트 상담신청] 선구매 즉시출고 ${active.model} - ${name}`,
-        from_name: '현대오토장기렌트',
-        상담구분: '[현대오토장기렌트 선구매 상담] 즉시출고 재고',
-        차종: `${active.maker} ${active.model} ${active.trim}`,
-        차량정보: carInfo,
-        조건: cond,
-        성함: name,
-        연락처: phone,
-        희망지역: region || '-',
-        유입채널: detectChannel(),
-        개인정보동의: '동의함 (개인정보 수집·이용)',
-        message: `[현대오토장기렌트 선구매 상담]\n${carInfo}\n조건: ${cond}\n성함: ${name}\n연락처: ${phone}\n희망지역: ${region || '-'}`
-      })
+    const result = await postLead({
+      access_key: '756e3baf-9e6b-4c5a-9955-d63ce3e8b38a',
+      subject: `[현대오토장기렌트 상담신청] 선구매 즉시출고 ${active.model} - ${name}`,
+      from_name: '현대오토장기렌트',
+      상담구분: '[현대오토장기렌트 선구매 상담] 즉시출고 재고',
+      차종: `${active.maker} ${active.model} ${active.trim}`,
+      차량정보: carInfo,
+      조건: cond,
+      성함: name,
+      연락처: phone,
+      희망지역: region || '-',
+      유입채널: detectChannel(),
+      개인정보동의: '동의함 (개인정보 수집·이용)',
+      message: `[현대오토장기렌트 선구매 상담]\n${carInfo}\n조건: ${cond}\n성함: ${name}\n연락처: ${phone}\n희망지역: ${region || '-'}`
     });
-    const data = await res.json();
-    if (data && data.success) {
-      st.style.display = 'block'; st.style.background = 'var(--ok-soft)'; st.style.color = 'var(--ok)';
-      st.textContent = '✅ 상담 신청이 접수되었습니다. 담당자가 바로 연락드리겠습니다.';
+    if (result.ok) {
+      setStatus(st, 'ok', '✅ 상담 신청이 접수되었습니다. 담당자가 바로 연락드리겠습니다.');
       document.getElementById('c-name').value = '';
       document.getElementById('c-phone').value = '';
       if (consentEl) consentEl.checked = false;
-    } else { throw new Error((data && data.message) || 'fail'); }
-  } catch (e) {
-    st.style.display = 'block'; st.style.background = 'var(--brand-soft)'; st.style.color = 'var(--brand)';
-    st.textContent = '접수 중 오류가 발생했습니다. 전화(010-3527-8951)로 문의해 주세요.';
+    } else if (result.rateLimited) {
+      setStatus(st, 'warn', '짧은 시간에 신청이 여러 번 이뤄져 잠시 접수가 제한됐어요. 1시간 뒤에 다시 시도하시거나 전화(010-3527-8951)로 문의해 주세요.');
+    } else if (result.network) {
+      setStatus(st, 'error', '인터넷 연결이 불안정해 접수하지 못했습니다. 잠시 후 다시 시도하시거나 전화(010-3527-8951)로 문의해 주세요.');
+    } else {
+      setStatus(st, 'error', '접수 중 오류가 발생했습니다. 전화(010-3527-8951)로 문의해 주세요.');
+    }
   } finally {
     btn.disabled = false; btn.textContent = '바로 상담신청하기';
   }
@@ -801,7 +829,9 @@ if (OFFLINE) {
 function openQuickInquiry(e) {
   if (e) e.preventDefault();
   const st = document.getElementById('quick-status');
-  if (st) st.style.display = 'none';
+  if (st) { st.style.display = 'none'; st.textContent = ''; }
+  const cbox = document.getElementById('consent-box-q');
+  if (cbox) cbox.classList.remove('need');
   const bg = document.getElementById('quick-bg');
   bg.classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -827,49 +857,44 @@ async function submitQuickLead() {
       cbox.classList.add('need');
       cbox.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
-    st.style.display = 'block'; st.style.background = 'var(--brand-soft)'; st.style.color = 'var(--brand)';
-    st.textContent = '개인정보 수집·이용에 동의해 주세요.';
+    setStatus(st, 'error', '개인정보 수집·이용에 동의해 주세요. 아래 [필수] 동의에 체크한 뒤 다시 눌러주세요.');
     return;
   }
   const name = nameEl.value.trim();
   const phone = phoneEl.value.trim();
   const content = msgEl.value.trim();
   if (!name || !phone) {
-    st.style.display = 'block'; st.style.background = 'var(--brand-soft)'; st.style.color = 'var(--brand)';
-    st.textContent = '성함과 연락처를 입력해 주세요.';
+    setStatus(st, 'error', '성함과 연락처를 입력해 주세요.');
     return;
   }
   btn.disabled = true; btn.textContent = '접수 중…';
   st.style.display = 'none';
   try {
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        access_key: '756e3baf-9e6b-4c5a-9955-d63ce3e8b38a',
-        subject: `[현대오토장기렌트 상담신청] 빠른 문의 - ${name}`,
-        from_name: '현대오토장기렌트',
-        상담구분: '빠른 문의 (지금바로 물어보기)',
-        성함: name,
-        연락처: phone,
-        문의내용: content || '간편 문의',
-        유입채널: detectChannel(),
-        개인정보동의: '동의함 (개인정보 수집·이용)',
-        message: `[현대오토장기렌트 빠른 문의]\n선구매 즉시출고 재고 문의\n성함: ${name}\n연락처: ${phone}\n문의내용: ${content || '간편 문의'}`
-      })
+    const result = await postLead({
+      access_key: '756e3baf-9e6b-4c5a-9955-d63ce3e8b38a',
+      subject: `[현대오토장기렌트 상담신청] 빠른 문의 - ${name}`,
+      from_name: '현대오토장기렌트',
+      상담구분: '빠른 문의 (지금바로 물어보기)',
+      성함: name,
+      연락처: phone,
+      문의내용: content || '간편 문의',
+      유입채널: detectChannel(),
+      개인정보동의: '동의함 (개인정보 수집·이용)',
+      message: `[현대오토장기렌트 빠른 문의]\n선구매 즉시출고 재고 문의\n성함: ${name}\n연락처: ${phone}\n문의내용: ${content || '간편 문의'}`
     });
-    const data = await res.json();
-    if (data && data.success) {
-      st.style.display = 'block'; st.style.background = 'var(--ok-soft)'; st.style.color = 'var(--ok)';
-      st.textContent = '✅ 문의가 접수되었습니다. 담당자가 바로 연락드리겠습니다.';
+    if (result.ok) {
+      setStatus(st, 'ok', '✅ 문의가 접수되었습니다. 담당자가 바로 연락드리겠습니다.');
       nameEl.value = '';
       phoneEl.value = '';
       msgEl.value = '';
       consentEl.checked = false;
-    } else { throw new Error((data && data.message) || 'fail'); }
-  } catch (e) {
-    st.style.display = 'block'; st.style.background = 'var(--brand-soft)'; st.style.color = 'var(--brand)';
-    st.textContent = '접수 중 오류가 발생했습니다. 전화(010-3527-8951)로 문의해 주세요.';
+    } else if (result.rateLimited) {
+      setStatus(st, 'warn', '짧은 시간에 문의가 여러 번 이뤄져 잠시 접수가 제한됐어요. 1시간 뒤에 다시 시도하시거나 전화(010-3527-8951)로 문의해 주세요.');
+    } else if (result.network) {
+      setStatus(st, 'error', '인터넷 연결이 불안정해 접수하지 못했습니다. 잠시 후 다시 시도하시거나 전화(010-3527-8951)로 문의해 주세요.');
+    } else {
+      setStatus(st, 'error', '접수 중 오류가 발생했습니다. 전화(010-3527-8951)로 문의해 주세요.');
+    }
   } finally {
     btn.disabled = false; btn.textContent = '빠른 문의 보내기';
   }
