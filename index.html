@@ -563,7 +563,7 @@ function estimate(car, term, depPct, prePct, km) {
 
 const state = { makers: new Set(), fuels: new Set(), model: '', color: '', q: '', sort: 'price-asc', shown: PAGE };
 let active = null;
-const optState = { term: 60, dep: 0, pre: 0, km: 2 };
+const optState = { term: 60, dep: 0, pre: 0, km: 20000 };
 
 function chips(el, list, key) {
   el.innerHTML = list.map(v => `<button type="button" class="chip" data-v="${v}">${v}</button>`).join('');
